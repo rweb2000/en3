@@ -139,10 +139,35 @@
         }
 
         .controls {
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
             align-items: center;
             margin-top: 25px;
+        }
+
+        .transport {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .speed-select {
+            justify-self: end;
+            padding: 8px 10px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            background: #f8f9fa;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .speed-select:hover,
+        .speed-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
         }
 
         .control-btn {
@@ -310,6 +335,12 @@
         }
 
         /* 响应式设计 */
+        @media (max-width: 400px) {
+            .control-btn { padding: 6px; }
+            .play-btn { width: 52px; height: 52px; }
+            .speed-select { padding: 6px; font-size: 0.85rem; }
+        }
+
         @media (min-width: 768px) {
             .container {
                 max-width: 600px;
@@ -363,21 +394,31 @@
             </div>
 
             <div class="controls">
-                <button class="control-btn" id="prevBtn">
-                    <svg class="icon" viewBox="0 0 24 24">
-                        <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
-                    </svg>
-                </button>
-                <button class="control-btn play-btn" id="playBtn">
-                    <svg class="icon icon-play" id="playIcon" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"/>
-                    </svg>
-                </button>
-                <button class="control-btn" id="nextBtn">
-                    <svg class="icon" viewBox="0 0 24 24">
-                        <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
-                    </svg>
-                </button>
+                <div></div>
+                <div class="transport">
+                    <button class="control-btn" id="prevBtn">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                        </svg>
+                    </button>
+                    <button class="control-btn play-btn" id="playBtn">
+                        <svg class="icon icon-play" id="playIcon" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                    <button class="control-btn" id="nextBtn">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                        </svg>
+                    </button>
+                </div>
+                <select id="speedSelect" class="speed-select" aria-label="播放倍速">
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                    <option value="2.5">2.5x</option>
+                    <option value="3">3.0x</option>
+                </select>
             </div>
         </div>
 
@@ -438,6 +479,7 @@
         const searchInput = document.getElementById("searchInput");
         const playStatus = document.getElementById("playStatus");
         const trackCount = document.getElementById("trackCount");
+        const speedSelect = document.getElementById("speedSelect");
 
         let currentIndex = -1;
         let filteredFiles = [...files];
@@ -475,6 +517,7 @@
         function playIndex(i){
             currentIndex = i;
             audio.src = files[i];
+            audio.playbackRate = parseFloat(speedSelect.value);
             audio.play();
             songNameEl.textContent = files[i];
             playStatus.textContent = "播放中";
@@ -491,6 +534,11 @@
                 li.classList.toggle("playing", originalIndex === currentIndex);
             });
         }
+
+        // 播放倍速
+        speedSelect.addEventListener("change", (e)=>{
+            audio.playbackRate = parseFloat(e.target.value);
+        });
 
         // 播放 / 暂停
         playBtn.onclick = ()=>{
@@ -598,8 +646,9 @@
             renderList();
         });
 
-        // 初始化
+        // 初始化（显式重置速率，避免浏览器记住上次的 playbackRate）
         renderList();
+        audio.playbackRate = parseFloat(speedSelect.value);
     </script>
 </body>
 </html>
